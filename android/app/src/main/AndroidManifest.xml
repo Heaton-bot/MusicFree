@@ -12,9 +12,6 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- 蓝牙连接自动播放：Android 12+ 收 A2DP 连接广播需要 BLUETOOTH_CONNECT（危险权限，运行时申请） -->
-    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <!-- 浏览准入要核对车机端的签名与系统属性，须能看到这些包 -->
     <queries>
@@ -181,14 +178,6 @@
       <receiver
         android:name=".appWidget.WidgetActionReceiver"
         android:exported="false" />
-      <!-- 蓝牙 A2DP 连接（耳机 / 车机）自动续播：隐式广播豁免项，进程未运行也能拉起 -->
-      <receiver
-        android:name=".bluetooth.BluetoothAutoPlayReceiver"
-        android:exported="false">
-        <intent-filter>
-          <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
-        </intent-filter>
-      </receiver>
       <!-- Android Auto：声明本应用提供媒体浏览 -->
       <meta-data
         android:name="com.google.android.gms.car.application"
