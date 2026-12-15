@@ -1668,6 +1668,8 @@
         "playback": {
             "section": "Playback",
             "autoPlayWhenAppStart": "Resume playback on launch",
+            "bluetoothAutoPlay": "Resume playback on Bluetooth connect",
+            "bluetoothAutoPlayHint": "Grant Bluetooth permission on first use; resumes from the last position when a headset or car stereo connects",
             "mixWithOthers": "Allow playback with other apps",
             "clickMusicInSearch": "Tapping a song in search results",
             "clickMusicInSearchOption": {

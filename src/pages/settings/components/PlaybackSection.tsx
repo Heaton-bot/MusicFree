@@ -33,6 +33,11 @@ export function PlaybackSection() {
                 label={t('settings.playback.autoPlayWhenAppStart')}
             />
             <SwitchRow
+                configKey="basic.bluetoothAutoPlay"
+                label={t('settings.playback.bluetoothAutoPlay')}
+                description={t('settings.playback.bluetoothAutoPlayHint')}
+            />
+            <SwitchRow
                 configKey="basic.notInterrupt"
                 label={t('settings.playback.mixWithOthers')}
             />

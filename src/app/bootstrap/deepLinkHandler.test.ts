@@ -21,11 +21,21 @@ jest.mock('@/components/overlay', () => ({
 jest.mock('@/core/appWidget', () => ({
     appWidget: { consumeNowPlayingRequest: jest.fn(async () => false) },
 }));
+jest.mock('@/core/config', () => ({
+    config: { get: jest.fn(() => false) },
+}));
 jest.mock('@/core/localMusic', () => ({
     localMusic: { resolveMusicFile: jest.fn() },
 }));
 jest.mock('@/core/player', () => ({
-    player: { play: jest.fn(), getCurrentMusic: jest.fn() },
+    player: {
+        play: jest.fn(),
+        getCurrentMusic: jest.fn(),
+        getPlaybackState: jest.fn(() => 'paused'),
+    },
+}));
+jest.mock('@/native/audioEngine', () => ({
+    isPlaybackActive: jest.fn(() => false),
 }));
 jest.mock('@/i18n', () => ({ t: (key: string) => key }));
 // 插件安装入口另见 pluginInstallLink.test.ts；这里只测音频与正在播放页入口

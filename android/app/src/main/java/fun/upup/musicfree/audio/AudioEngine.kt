@@ -368,9 +368,6 @@ object AudioEngine {
                 ) { placeholderBitmap(appCtx) },
             )
             .build()
-        // 显式激活媒体会话：部分华为/鸿蒙兼容层不会把 Media3 默认 active 的会话识别为
-        // 「正在播放」，显式 setActive(true) 让其进入系统媒体会话列表，触发控制中心播控卡片。
-        session?.setActive(true)
         forwarding.remotePlaybackGate = { callback.allowsRemotePlayback(session?.controllerForCurrentRequest) }
         SessionLyric.attach(p, forwarding, ::sessionLyricState)
         PlaybackWidgets.attachPlayer(appCtx, p)

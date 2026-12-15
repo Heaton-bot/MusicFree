@@ -4,6 +4,7 @@
  */
 import { showToast } from '@/components/overlay';
 import { appWidget } from '@/core/appWidget';
+import { config } from '@/core/config';
 import { audioEffect } from '@/core/audioEffect';
 import { download, downloadFileNameOf } from '@/core/download';
 import { floatingLyric } from '@/core/floatingLyric';
@@ -18,6 +19,7 @@ import { pluginManager } from '@/core/plugin';
 import { sessionLyric } from '@/core/sessionLyric';
 import { sleepTimer } from '@/core/sleepTimer';
 import { t } from '@/i18n';
+import { ensureBluetoothConnectPermission } from '@/infra/bluetoothPermission';
 import { isLocalPlatform } from '@/utils/media';
 
 import { assembleContainer } from '../container';
@@ -50,6 +52,11 @@ export async function bootstrap(): Promise<void> {
     // 首个 await 前同步恢复主题并建立订阅，避免首屏先画默认主题；文件对账由内部后台启动
     activateTheme();
     captureDeepLinks();
+    // 蓝牙自动播放：开关开启时静默申请 BLUETOOTH_CONNECT（Android 12+），
+    // 不 await、不阻塞首屏；用户授权后系统才能把 A2DP 连接广播送达原生 receiver
+    if (config.get('basic.bluetoothAutoPlay') ?? false) {
+        ensureBluetoothConnectPermission().catch(() => undefined);
+    }
     // 定时关闭：只注册内存订阅（不依赖 player.setup），故紧跟装配——
     // 首个 await 后用户已可能触发定时，此时订阅必须已建立，否则等待态无人收口
     sleepTimer.setup();

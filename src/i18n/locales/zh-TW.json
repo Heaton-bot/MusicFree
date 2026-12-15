@@ -1534,6 +1534,8 @@
         "playback": {
             "section": "播放",
             "autoPlayWhenAppStart": "啟動時自動續播",
+            "bluetoothAutoPlay": "連線藍牙耳機或車機時自動續播",
+            "bluetoothAutoPlayHint": "首次使用需授予藍牙權限；連線後從上次的位置繼續播放",
             "mixWithOthers": "允許與其他應用同時播放",
             "clickMusicInSearch": "點擊搜尋結果中的單曲時",
             "clickMusicInSearchOption": {

@@ -34,6 +34,8 @@ export interface ConfigSchema {
     'basic.useCelluarNetworkPlay': boolean;
     /** 播放：App 启动时自动续播上次曲目 */
     'basic.autoPlayWhenAppStart': boolean;
+    /** 播放：连接蓝牙音频设备（耳机/车机）时自动续播上次曲目 */
+    'basic.bluetoothAutoPlay': boolean;
     'basic.notInterrupt': boolean;
     /** 播放：播放失败时自动停止（关则自动跳下一首） */
     'basic.autoStopWhenError': boolean;
@@ -183,6 +185,7 @@ export const configDefaults: Partial<ConfigSchema> = {
     'plugin.ignoreAppVersion': false,
     'basic.useCelluarNetworkPlay': false,
     'basic.autoPlayWhenAppStart': false,
+    'basic.bluetoothAutoPlay': true,
     'basic.notInterrupt': false,
     'basic.autoStopWhenError': false,
     'basic.defaultPlayQuality': 'standard',
@@ -250,6 +253,7 @@ export const configRules = {
     'plugin.ignoreAppVersion': isBoolean,
     'basic.useCelluarNetworkPlay': isBoolean,
     'basic.autoPlayWhenAppStart': isBoolean,
+    'basic.bluetoothAutoPlay': isBoolean,
     'basic.notInterrupt': isBoolean,
     'basic.autoStopWhenError': isBoolean,
     'basic.defaultPlayQuality': isQualityKey,

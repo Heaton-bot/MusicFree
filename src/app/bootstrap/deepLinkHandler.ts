@@ -2,10 +2,12 @@ import { AppState, Linking } from 'react-native';
 
 import { closeBlockingOverlays, showToast } from '@/components/overlay';
 import { appWidget } from '@/core/appWidget';
+import { config } from '@/core/config';
 import { localMusic } from '@/core/localMusic';
 import { player } from '@/core/player';
 import { t } from '@/i18n';
 import { navigationRef } from '@/infra/navigation';
+import { isPlaybackActive } from '@/native/audioEngine';
 import { isSameMediaRef } from '@/utils/media';
 
 import {
@@ -18,6 +20,8 @@ import {
 const FILE_URL = /^(?:content|file):\/\//i;
 /** 桌面小部件点封面 / 标题时打开的应用内入口（原生 WidgetIntents 发出） */
 const NOW_PLAYING_URL = 'musicfree://app/now-playing';
+/** 蓝牙 A2DP 设备连接时由原生 BluetoothAutoPlayReceiver 发出：续播上次曲目 */
+const BLUETOOTH_AUTOPLAY_URL = 'musicfree://app/bluetooth-autoplay';
 
 let listening = false;
 let enabled = false;
@@ -70,6 +74,7 @@ function enqueue(url: string): void {
     if (
         !FILE_URL.test(url) &&
         url !== NOW_PLAYING_URL &&
+        url !== BLUETOOTH_AUTOPLAY_URL &&
         !isPluginInstallLink(url)
     ) {
         return;
@@ -82,6 +87,13 @@ function enqueue(url: string): void {
 }
 
 function schedule(url: string): void {
+    if (url === BLUETOOTH_AUTOPLAY_URL) {
+        // 蓝牙连接续播：开关开启且有上次曲目时才出声，不跳页（用户可能在锁屏/车机场景）
+        handling = handling
+            .then(resumeForBluetooth)
+            .catch(() => undefined);
+        return;
+    }
     if (url === NOW_PLAYING_URL) {
         // 排在已入队的打开文件之后：先换歌再跳页，免得落到旧曲的正在播放页
         handling = handling
@@ -104,6 +116,23 @@ function schedule(url: string): void {
         })
         .catch(showOpenFailed);
     schedulePluginFileInstall(url, pluginName, handling);
+}
+
+/**
+ * 蓝牙 A2DP 连接后续播上次曲目：player.setup 已把上次曲目与记忆位置恢复好，
+ * 无参 play() 即从该位置续播。已在播放时不打断（用户可能正用别的音源）。
+ */
+async function resumeForBluetooth(): Promise<void> {
+    if (!(config.get('basic.bluetoothAutoPlay') ?? false)) {
+        return;
+    }
+    if (!player.getCurrentMusic()) {
+        return;
+    }
+    if (isPlaybackActive(player.getPlaybackState())) {
+        return;
+    }
+    await player.play();
 }
 
 /** url 事件、初始 URL 与回到前台的补查可能指向同一次点击：原生记账保证只跳一次 */
