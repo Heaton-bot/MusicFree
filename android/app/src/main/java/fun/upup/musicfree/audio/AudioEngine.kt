@@ -368,6 +368,9 @@ object AudioEngine {
                 ) { placeholderBitmap(appCtx) },
             )
             .build()
+        // 显式激活媒体会话：部分华为/鸿蒙兼容层不会把 Media3 默认 active 的会话识别为
+        // 「正在播放」，显式 setActive(true) 让其进入系统媒体会话列表，触发控制中心播控卡片。
+        session?.setActive(true)
         forwarding.remotePlaybackGate = { callback.allowsRemotePlayback(session?.controllerForCurrentRequest) }
         SessionLyric.attach(p, forwarding, ::sessionLyricState)
         PlaybackWidgets.attachPlayer(appCtx, p)
@@ -603,7 +606,7 @@ object AudioEngine {
         p.currentMediaItem?.let { cur ->
             p.replaceMediaItem(
                 0,
-                cur.buildUpon().setMediaMetadata(buildMeta(item.title, item.artist, item.artwork)).build(),
+                cur.buildUpon().setMediaMetadata(buildMeta(item.title, item.artist, item.artwork, item.album)).build(),
             )
         }
         nextSource?.let { p.addMediaSource(it) } // 挂新次曲槽
@@ -1097,11 +1100,22 @@ object AudioEngine {
     private val placeholderFgDark = 0xFFAAAAAA.toInt()
     private var placeholderCache: Pair<Boolean, Bitmap>? = null
 
-    private fun buildMeta(title: String?, artist: String?, artwork: String?): MediaMetadata =
+    private fun buildMeta(
+        title: String?,
+        artist: String?,
+        artwork: String?,
+        album: String? = null,
+    ): MediaMetadata =
         MediaMetadata.Builder()
             .setTitle(title)
             .setArtist(artist)
-            .apply { if (!artwork.isNullOrBlank()) setArtworkUri(Uri.parse(artwork)) }
+            // 显式声明音乐类型 + 专辑：华为/鸿蒙播控中心按元数据齐全度识别音频应用，
+            // 缺 mediaType/album 时可能只给普通通知卡片、不生成控制中心播控卡片。
+            .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
+            .apply {
+                if (!album.isNullOrBlank()) setAlbumTitle(album)
+                if (!artwork.isNullOrBlank()) setArtworkUri(Uri.parse(artwork))
+            }
             .build()
 
     /** 无封面 / 封面加载失败时的通知占位：中性底 + 居中 disc-3，随系统深浅；512² Bitmap，按主题缓存 */
@@ -1222,7 +1236,7 @@ object AudioEngine {
         val placeholder = MediaItem.Builder()
             .setUri("$PLACEHOLDER_PREFIX${Uri.encode(item.cacheKey)}")
             .setTag(item.slotId) // 绑定 load occurrence 号，onError/currentMediaItem 按它精确归属
-            .setMediaMetadata(buildMeta(item.title, item.artist, item.artwork))
+            .setMediaMetadata(buildMeta(item.title, item.artist, item.artwork, item.album))
         // 类型不靠 URI 推断（占位 URI 无扩展名），按 streamType 显式选工厂，都包同一 resolving
         return when (item.streamType) {
             null, "progressive" ->
